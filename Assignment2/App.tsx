@@ -7,6 +7,49 @@ function App() {
   const [hoursInput, setHoursInput] = useState('');
   const [hourlyRateInput, setHourlyRateInput] = useState('');
   const [taxRateInput, setTaxRateInput] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [result, setResult] = useState<{
+    pay: number;
+    overtimePay: number;
+    totalPay: number;
+    tax: number;
+  } | null>(null);
+
+  function calculatePay() {
+    // check the fields before converting them to numbers
+    const inputs = [hoursInput, hourlyRateInput, taxRateInput];
+    const validNumber = /^\d+(\.\d+)?$|^\.\d+$/;
+    if (inputs.some(input => !validNumber.test(input.trim()))) {
+      setErrorMessage('Enter valid, non-negative numbers in all fields.');
+      setResult(null);
+      return;
+    }
+
+    const hours = Number(hoursInput);
+    const hourlyRate = Number(hourlyRateInput);
+    const taxRate = Number(taxRateInput);
+
+    if (![hours, hourlyRate, taxRate].every(Number.isFinite) || taxRate > 100) {
+      setErrorMessage('Enter valid numbers. Tax must be between 0 and 100.');
+      setResult(null);
+      return;
+    }
+
+    // hours over 40 are paid at 1.5 times the hourly rate
+    const pay = Math.min(hours, 40) * hourlyRate;
+    const overtimePay = Math.max(hours - 40, 0) * hourlyRate * 1.5;
+    const totalPay = pay + overtimePay;
+    const tax = pay * (taxRate / 100);
+
+    if (![pay, overtimePay, totalPay, tax].every(Number.isFinite)) {
+      setErrorMessage('The numbers are too large. Please enter smaller values.');
+      setResult(null);
+      return;
+    }
+
+    setErrorMessage('');
+    setResult({ pay, overtimePay, totalPay, tax });
+  }
 
   return (
     <SafeAreaProvider>
@@ -27,9 +70,18 @@ function App() {
             <TextInput style={styles.input} value={taxRateInput} onChangeText={setTaxRateInput} keyboardType="decimal-pad" accessibilityLabel="Tax rate" />
             <Text style={styles.taxInstruction}>Enter 20 for 20%</Text>
           </View>
-          <Pressable style={styles.button} accessibilityRole="button">
+          <Pressable style={styles.button} accessibilityRole="button" onPress={calculatePay}>
             <Text style={styles.buttonText}>Calculate</Text>
           </Pressable>
+          {errorMessage !== '' && <Text style={styles.error}>{errorMessage}</Text>}
+          {result !== null && (
+            <View style={styles.results}>
+              <Text style={styles.resultText}>Pay: ${result.pay.toFixed(2)}</Text>
+              <Text style={styles.resultText}>Overtime pay: ${result.overtimePay.toFixed(2)}</Text>
+              <Text style={styles.resultText}>Total pay: ${result.totalPay.toFixed(2)}</Text>
+              <Text style={styles.resultText}>Tax: ${result.tax.toFixed(2)}</Text>
+            </View>
+          )}
         </ScrollView>
       </SafeAreaView>
     </SafeAreaProvider>
@@ -81,6 +133,17 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '500',
+  },
+  error: {
+    color: '#B3261E',
+    fontSize: 14,
+  },
+  results: {
+    gap: 8,
+  },
+  resultText: {
+    color: '#2F1365',
+    fontSize: 16,
   },
 });
 
