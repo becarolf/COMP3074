@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
+import { createDrawerNavigator } from '@react-navigation/drawer';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-function App() {
+const Drawer = createDrawerNavigator();
+
+export function PayCalculatorScreen() {
   // keep track of the values entered in each field
   const [hoursInput, setHoursInput] = useState('');
   const [hourlyRateInput, setHourlyRateInput] = useState('');
   const [taxRateInput, setTaxRateInput] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [result, setResult] = useState<{
-    pay: number;
-    overtimePay: number;
-    totalPay: number;
-    tax: number;
-  } | null>(null);
+  const [result, setResult] = useState(null);
 
   function calculatePay() {
     // check the fields before converting them to numbers
@@ -52,11 +52,9 @@ function App() {
   }
 
   return (
-    <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="dark-content" />
+      <View style={styles.container}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text style={styles.title}>Pay Calculator</Text>
+          <Text style={styles.title}>React Native Pay Calculator</Text>
           <View style={styles.field}>
             <Text style={styles.label}>Hours worked</Text>
             <TextInput style={styles.input} value={hoursInput} onChangeText={setHoursInput} keyboardType="decimal-pad" accessibilityLabel="Hours worked" />
@@ -83,8 +81,40 @@ function App() {
             </View>
           )}
         </ScrollView>
-      </SafeAreaView>
-    </SafeAreaProvider>
+      </View>
+  );
+}
+
+export function AboutScreen({ navigation }) {
+  return (
+    <View style={[styles.container, styles.content]}>
+      <Text style={styles.title}>COMP3074 - Assignment 2</Text>
+      <Text style={styles.resultText}>Beatriz Ferreira</Text>
+      <Text style={styles.resultText}>Student ID: 101176410</Text>
+      <Pressable style={styles.button} accessibilityRole="button" onPress={() => navigation.navigate('Pay Calculator')}>
+        <Text style={styles.buttonText}>Back to calculator</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function App() {
+  return (
+    <GestureHandlerRootView style={styles.container}>
+      <SafeAreaProvider>
+        <StatusBar barStyle="dark-content" />
+        <NavigationContainer>
+          <Drawer.Navigator screenOptions={{
+            headerStyle: { backgroundColor: '#6750A4' },
+            headerTintColor: '#FFFFFF',
+            drawerActiveTintColor: '#2F1365',
+          }}>
+            <Drawer.Screen name="Pay Calculator" component={PayCalculatorScreen} />
+            <Drawer.Screen name="About" component={AboutScreen} />
+          </Drawer.Navigator>
+        </NavigationContainer>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
