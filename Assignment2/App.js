@@ -15,6 +15,14 @@ export function PayCalculatorScreen() {
   const [errorMessage, setErrorMessage] = useState('');
   const [result, setResult] = useState(null);
 
+  function clearCalculator() {
+    setHoursInput('');
+    setHourlyRateInput('');
+    setTaxRateInput('');
+    setErrorMessage('');
+    setResult(null);
+  }
+
   function calculatePay() {
     // check the fields before converting them to numbers
     const inputs = [hoursInput, hourlyRateInput, taxRateInput];
@@ -68,9 +76,14 @@ export function PayCalculatorScreen() {
             <TextInput style={styles.input} value={taxRateInput} onChangeText={setTaxRateInput} keyboardType="decimal-pad" accessibilityLabel="Tax rate" />
             <Text style={styles.taxInstruction}>Enter 20 for 20%</Text>
           </View>
-          <Pressable style={styles.button} accessibilityRole="button" onPress={calculatePay}>
-            <Text style={styles.buttonText}>Calculate</Text>
-          </Pressable>
+          <View style={styles.buttonRow}>
+            <Pressable style={styles.button} accessibilityRole="button" onPress={calculatePay}>
+              <Text style={styles.buttonText}>Calculate</Text>
+            </Pressable>
+            <Pressable style={styles.button} accessibilityRole="button" onPress={clearCalculator}>
+              <Text style={styles.buttonText}>Clear</Text>
+            </Pressable>
+          </View>
           {errorMessage !== '' && <Text style={styles.error}>{errorMessage}</Text>}
           {result !== null && (
             <View style={styles.results}>
@@ -151,6 +164,10 @@ const styles = StyleSheet.create({
   taxInstruction: {
     color: '#2F1365',
     fontSize: 12,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 12,
   },
   button: {
     alignSelf: 'flex-start',
